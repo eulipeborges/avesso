@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Avesso</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://jjljhqjjhbnszngltabk.supabase.co wss://jjljhqjjhbnszngltabk.supabase.co https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; font-src 'self' data:; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://api.open-meteo.com https://jjljhqjjhbnszngltabk.supabase.co wss://jjljhqjjhbnszngltabk.supabase.co https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; font-src 'self' data:; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -417,6 +417,7 @@ body.back main{transform:scale(.93);border-radius:24px;filter:brightness(.92)}
 <div id="lookseg" class="gwrap" style="max-width:360px"></div>
 <div id="colrow" class="chips"></div>
 <div class="looksg" id="looksg"></div>
+<div id="tripbox"></div>
 </section>
 
 <style>
@@ -1001,6 +1002,8 @@ function renderLooks(){
   $('#colrow').innerHTML=cs.length?`<button class="chip ${!colF?'on':''}" data-colf="">Todas as coleções</button>`+cs.map(([c,k])=>`<button class="chip ${colF===c?'on':''}" data-colf="${esc(c)}">${esc(c)} <small>${k}</small></button>`).join(''):(n?'<p class="hint" style="margin:0 0 12px">Dica: toque e segure um look para colocar numa coleção.</p>':'');
   const list=S.looks.filter(L=>(!colF||L.col===colF)&&(lookF==='all'||(lookF==='fav'&&L.fav)||(lookF==='worn'&&worn.has(L.id)))).sort((a,b)=>(b.created||0)-(a.created||0));
   $('#looksg').innerHTML=list.length?list.map((L,k)=>lookCard(L,'l'+L.id,k)).join(''):`<div class="card empty" style="grid-column:1/-1"><h2>${n?'Nada neste filtro':'Nenhum look salvo'}</h2><p>Monte uma combinação e toque em “Salvar”, ou peça sugestões à IA.</p><button class="btn pri" data-tab="montar">Montar look</button></div>`;
+  $('#tripbox').innerHTML=`  <div class="sec"><h2>Mala de viagem</h2><span class="sub">looks para levar</span></div>
+  <div class="card trip"><p class="muted">Monte a menor mala possível com looks completos para a viagem.</p><div class="stepper"><span>Dias de viagem</span><div class="stp"><button class="nb round" data-act="tripminus" aria-label="Menos um dia">−</button><b id="tripdv">${tripD}</b><button class="nb round" data-act="tripplus" aria-label="Mais um dia">+</button></div></div><span class="flab">Clima</span><div class="gwrap">${gseg('tripc',[['Calor','Calor'],['Ameno','Ameno'],['Frio','Frio']],tripC)}</div><span class="flab">Ocasião</span><div class="gwrap">${gseg('tripo',Object.keys(OCCS).map(o=>[o,o]),tripO,{scroll:true})}</div><button class="btn pri" data-act="trip">Montar mala</button></div>`;initG($('#tripbox'));
 }
 
 /* ================= RENDER: DIÁRIO ================= */
@@ -1038,7 +1041,7 @@ function renderDiario(){
   const cpwList=priced.map(i=>({i,v:+i.price/Math.max(1,wi.c[i.id]||0)})).sort((a,b)=>b.v-a.v).slice(0,3);
   const row=(i,right,sub)=>`<button class="row-i" data-edit="${esc(i.id)}"><span class="mt">${thumb(i)}</span><span class="tx"><b>${esc(i.name)}</b><span>${esc(sub)}</span></span><em>${esc(right)}</em></button>`;
   $('#diario').innerHTML=`
-  <div class="card today"><h2>Hoje</h2>${tw.length?tw.map(w=>{const its=(w.ids||[]).map(byId).filter(Boolean);return`<div class="mini">${its.map(i=>`<span class="mt">${thumb(i)}</span>`).join('')}</div>${w.photo?`<div class="wph">${wImg(w)}</div>`:''}<p class="muted">${esc(its.map(i=>i.name).join(' · '))}</p><div class="row"><button class="btn sm" data-wphoto="${esc(w.id)}">${w.photo?'Trocar foto do look':'Foto do look'}</button><button class="btn sm red" data-unwear="${esc(w.id)}">Remover registro</button></div>`}).join(''):`<p class="muted">Registre o que você vestiu para acompanhar usos, custo por uso e peças esquecidas.</p><div class="row"><button class="btn sm pri" data-act="logtoday">Registrar look de hoje</button><button class="btn sm" data-act="suggesttoday">Sugerir look de hoje</button></div>`}</div>
+  <div class="card today"><h2>Hoje</h2>${window.__own?`<div class="wxl" id="wxl">${WX?wxLine():`<button class="btn sm" data-act="wxask">☀️ Usar o clima de hoje nas sugestões</button>`}</div>`:""}${tw.length?tw.map(w=>{const its=(w.ids||[]).map(byId).filter(Boolean);return`<div class="mini">${its.map(i=>`<span class="mt">${thumb(i)}</span>`).join('')}</div>${w.photo?`<div class="wph">${wImg(w)}</div>`:''}<p class="muted">${esc(its.map(i=>i.name).join(' · '))}</p><div class="row"><button class="btn sm" data-wphoto="${esc(w.id)}">${w.photo?'Trocar foto do look':'Foto do look'}</button><button class="btn sm red" data-unwear="${esc(w.id)}">Remover registro</button></div>`}).join(''):`<p class="muted">Registre o que você vestiu para acompanhar usos, custo por uso e peças esquecidas.</p><div class="row"><button class="btn sm pri" data-act="logtoday">Registrar look de hoje</button><button class="btn sm" data-act="suggesttoday">Sugerir look de hoje</button></div>`}</div>
   <div class="sec"><h2>Calendário</h2></div>
   <div class="card cal"><div class="calh"><button class="nb" data-cal="-1" aria-label="Mês anterior">‹</button><b>${esc(mName)}</b><button class="nb" data-cal="1" aria-label="Próximo mês">›</button></div><div class="calg">${['D','S','T','Q','Q','S','S'].map(x=>`<span class="wd">${x}</span>`).join('')}${cells}</div></div>
   ${(()=>{const ph=S.wears.filter(w=>w.photo).sort((a,b)=>a.date<b.date?1:-1).slice(0,12);return ph.length?`<div class="sec"><h2>Looks reais</h2><span class="sub">suas fotos vestindo</span></div><div class="reals">${ph.map(w=>`<button class="real" data-day="${w.date}">${wImg(w)}<span>${esc(fmtD(w.date))}</span></button>`).join('')}</div>`:''})()}
@@ -1047,8 +1050,7 @@ function renderDiario(){
   ${top.length?`<div class="sec"><h2>Mais usadas</h2></div><div class="card list">${top.map(i=>row(i,(wi.c[i.id])+'×',(+i.price>0?'custo por uso '+brl(+i.price/wi.c[i.id]):'última vez '+fmtD(wi.l[i.id])))).join('')}</div>`:''}
   ${forgot.length&&S.wears.length?`<div class="sec"><h2>Esquecidas</h2><span class="sub">30+ dias</span></div><div class="card list">${forgot.map(i=>row(i,wi.l[i.id]?daysAgo(wi.l[i.id])+' dias':'nunca',i.sub)).join('')}</div>`:''}
   ${cpwList.length?`<div class="sec"><h2>Custo por uso</h2><span class="sub">use mais estas</span></div><div class="card list">${cpwList.map(({i,v})=>row(i,brl(v),(wi.c[i.id]||0)+' usos · '+brl(+i.price))).join('')}</div>`:''}
-  <div class="sec"><h2>Mala de viagem</h2></div>
-  <div class="card trip"><p class="muted">Monte a menor mala possível com looks completos para a viagem.</p><div class="stepper"><span>Dias de viagem</span><div class="stp"><button class="nb round" data-act="tripminus" aria-label="Menos um dia">−</button><b id="tripdv">${tripD}</b><button class="nb round" data-act="tripplus" aria-label="Mais um dia">+</button></div></div><span class="flab">Clima</span><div class="gwrap">${gseg('tripc',[['Calor','Calor'],['Ameno','Ameno'],['Frio','Frio']],tripC)}</div><span class="flab">Ocasião</span><div class="gwrap">${gseg('tripo',Object.keys(OCCS).map(o=>[o,o]),tripO,{scroll:true})}</div><button class="btn pri" data-act="trip">Montar mala</button></div>`;
+`;
   initG($('#diario'));
 }
 
@@ -1700,25 +1702,35 @@ async function shareLook(ids,nome){
 }
 let gOpen=false,segSt='';const APPV='1.0',CONTATO=(window.__avessoContato||'').includes('@')?'mailto:'+window.__avessoContato+'?subject=Avesso':'https://github.com/eulipeborges/avesso/issues';
 function renderAjustes(){
-  const cz=S.items.filter(i=>i.cesto).length;
-  $('#ajustes').innerHTML=`<div class="card ajc">
-  <p class="lbl">Aparência</p><div style="margin-bottom:14px">${gseg('ap',[['auto','Automático'],['light','Claro'],['dark','Escuro']],document.documentElement.dataset.ap||'auto')}</div>
-  <p class="lbl">Fundo das fotos recortadas</p><div>${gseg('bgp',Object.entries(BGS),bgPref)}</div></div>
-  <div class="card ajc grp"><div class="f"><span>Sincronização</span><span style="text-align:end;color:var(--ink2)">${esc(syncTxt)}</span></div><div class="f"><span>Recorte inteligente</span><span style="text-align:end;color:var(--ink2)" id="segst">${esc(segSt||"Toque em Ativar")}</span></div><div class="f"><span>Fotos com IA</span><span style="text-align:end;color:var(--ink2)">${cloudOn?'Ativas (Muse)':'Indisponíveis aqui'}</span></div></div>
-  <div class="sact" style="margin:4px 0 14px">${segSt==="Ativo"?"":`<button class="btn pri" data-act="segnow">Ativar recorte inteligente</button>`}<button class="btn" data-act="stdall">Padronizar todas as fotos</button><button class="btn" data-act="bkexp">Exportar backup</button><button class="btn" data-act="bkimp">Importar backup</button>${cz?`<button class="btn" data-act="cleanall">Tirar tudo do cesto (${cz})</button>`:''}${desk?'<button class="btn" data-act="deskinstall">Instalar no computador</button>':''}</div>
-  <div class="card wish"><button class="wishnew" data-act="guidetg" aria-expanded="${gOpen}"><span class="wi gd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="9" r="4"/><circle cx="15.5" cy="9" r="4"/><circle cx="12" cy="15" r="4"/></svg></span><span class="tx"><b>Guia de estilo</b><span>Círculo das cores, neutros, camadas e combinações.</span></span><span class="chev" style="transition:transform .3s;${gOpen?'transform:rotate(90deg)':''}">›</span></button></div>
+  const cz=S.items.filter(i=>i.cesto).length,own=!!window.__own;
+  const R=(o)=>{const tag=o.href?'a':o.act?'button':'div';const at=o.href?` href="${o.href}" target="_blank" rel="noopener"`:o.act?` data-act="${o.act}" type="button"`:'';
+    return `<${tag} class="ajr${o.red?' red':''}${o.act||o.href?' tap':''}"${at}>${o.ic?`<span class="ajri" style="background:${o.bg}">${o.ic}</span>`:''}<span class="ajrt">${o.t}</span>${o.v!=null?`<span class="ajrv"${o.id?` id="${o.id}"`:''}>${o.v}</span>`:''}${o.act||o.href?'<span class="ajrc">›</span>':''}</${tag}>`};
+  const I={sc:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M6 3v12a3 3 0 0 0 3 3h12M3 6h12a3 3 0 0 1 3 3v12"/></svg>',st:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 15l4-4 5 5 3-3 4 4"/></svg>',dl:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',up:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>',gd:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="8.5" cy="9" r="4"/><circle cx="15.5" cy="9" r="4"/><circle cx="12" cy="15" r="4"/></svg>',lk:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',dc:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M7 3h7l5 5v13H7z"/><path d="M10 13h6M10 17h6"/></svg>',ml:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'};
+  $('#ajustes').innerHTML=`
+  <p class="ajh">Aparência</p><div class="card ajg">
+   <div class="ajpad">${gseg('ap',[['auto','Automático'],['light','Claro'],['dark','Escuro']],document.documentElement.dataset.ap||'auto')}</div></div>
+  <p class="ajh">Fotos das peças</p><div class="card ajg">
+   <div class="ajpad"><span class="ajsm">Fundo das fotos recortadas</span>${gseg('bgp',Object.entries(BGS),bgPref)}</div>
+   ${R({ic:I.sc,bg:'#34c759',t:'Recorte inteligente',v:esc(segSt||'Desativado'),id:'segst',act:segSt==='Ativo'?null:'segnow'})}
+   ${R({ic:I.st,bg:'#ff9500',t:'Padronizar todas as fotos',act:'stdall'})}
+   ${R({t:'Fotos geradas por IA',v:cloudOn?'Ativas':'Indisponíveis aqui'})}</div>
+  <p class="ajh">Guia</p><div class="card ajg">
+   ${R({ic:I.gd,bg:'#af52de',t:'Guia de estilo',act:'guidetg'})}</div>
   <div id="guide" ${gOpen?'':'hidden'}></div>
-  ${window.__own?`<p class="lbl" style="margin-top:16px">Conta e privacidade</p>
-  <div class="card ajc grp"><div class="f"><span>Conta</span><span style="text-align:end;color:var(--ink2);overflow:hidden;text-overflow:ellipsis">${esc(window.__avessoEmail||'—')}</span></div><div class="f"><span>Versão</span><span style="text-align:end;color:var(--ink2)">Avesso ${APPV}</span></div></div>
-  <div class="card wish">
-   <a class="wishnew" href="privacidade.html" target="_blank" rel="noopener"><span class="tx"><b>Política de Privacidade</b><span>Quais dados guardamos, para quê, e seus direitos (LGPD).</span></span><span class="chev">›</span></a>
-   <a class="wishnew" href="termos.html" target="_blank" rel="noopener"><span class="tx"><b>Termos de Uso</b><span>Regras de uso do app.</span></span><span class="chev">›</span></a>
-   <a class="wishnew" href="${CONTATO}" target="_blank" rel="noopener"><span class="tx"><b>Fale conosco</b><span>Dúvidas, problemas ou pedidos sobre seus dados.</span></span><span class="chev">›</span></a>
-   <button class="wishnew" data-act="bkexp"><span class="tx"><b>Baixar meus dados</b><span>Tudo o que você cadastrou, num arquivo.</span></span><span class="chev">›</span></button>
-  </div>
-  <div class="sact" style="margin:0 0 6px"><button class="btn" data-act="logout">Sair da conta</button><button class="btn red" data-act="delacct">Excluir minha conta</button></div>`:''}
-  <p class="lbl" style="margin-top:16px">Na tela de início do iPhone</p><ol class="steps"><li>Abra o link do armário no Safari.</li><li>Toque em Compartilhar.</li><li>“Adicionar à Tela de Início”.</li></ol>
-  <p class="lbl">Dicas</p><ol class="steps"><li>Toque e segure uma peça ou look para o menu rápido.</li><li>Toque de novo na aba atual para voltar ao topo.</li><li>Arraste a tela para baixo para fechar.</li></ol>`;
+  <p class="ajh">Seus dados</p><div class="card ajg">
+   ${R({t:'Sincronização',v:esc(syncTxt)})}
+   ${R({ic:I.dl,bg:'#007aff',t:own?'Baixar meus dados':'Exportar backup',act:'bkexp'})}
+   ${R({ic:I.up,bg:'#5ac8fa',t:'Importar backup',act:'bkimp'})}
+   ${cz?R({t:`Tirar tudo do cesto (${cz})`,act:'cleanall'}):''}
+   ${desk?R({t:'Instalar no computador',act:'deskinstall'}):''}</div>
+  ${own?`<p class="ajh">Conta</p><div class="card ajg">
+   ${R({t:'E-mail',v:esc(window.__avessoEmail||'Sem conta')})}
+   ${R({ic:I.lk,bg:'#8e8e93',t:'Política de Privacidade',href:'privacidade.html'})}
+   ${R({ic:I.dc,bg:'#8e8e93',t:'Termos de Uso',href:'termos.html'})}
+   ${R({ic:I.ml,bg:'#8e8e93',t:'Fale conosco',href:CONTATO})}</div>
+   <div class="card ajg">${R({t:'Sair da conta',act:'logout'})}${R({t:'Excluir minha conta',act:'delacct',red:true})}</div>`:''}
+  <p class="ajh">Ajuda</p><div class="card ajg ajpad ajhelp"><b>Na tela de início do iPhone</b><ol class="steps"><li>Abra o app no Safari.</li><li>Toque em Compartilhar.</li><li>“Adicionar à Tela de Início”.</li></ol><b>Atalhos</b><ol class="steps"><li>Toque e segure uma peça ou look para o menu rápido.</li><li>Toque de novo na aba atual para voltar ao topo.</li><li>Arraste uma janela para baixo para fechar.</li></ol></div>
+  <p class="ajfoot">Avesso ${APPV}<br>Feito com cuidado no Rio de Janeiro</p>`;
   initG($('#ajustes'));if(gOpen)renderGuide();
 }
 function settingsSheet(){switchTab('ajustes')}
@@ -1760,6 +1772,7 @@ document.addEventListener('click',ev=>{
     case'new':ev.preventDefault();openEdit(null,null,d.catnew);break;
     case'close':edit?closeEdit():closeSheet();break;
     case'settings':settingsSheet();break;
+    case'wxask':t.disabled=true;wxGet(true).then(w=>{if(w){toast('Clima de hoje: '+wxClima(w.max).toLowerCase());if(curView==='diario')rerender('diario')}else{t.disabled=false;toast('Não consegui pegar o clima. Permita a localização.')}});break;
     case'segnow':{const el=()=>$('#segst');segSt='Baixando… 0%';if(el())el().textContent=segSt;t.disabled=true;
       segLoad(p=>{segSt='Baixando… '+Math.round(p*100)+'%';if(el())el().textContent=segSt}).then(()=>{segSt='Ativo';toast('Recorte inteligente ativo');if(curView==='ajustes')rerender('ajustes')}).catch(e=>{segSt='Falhou: '+String(e&&e.message||e).slice(0,60);if(el())el().textContent=segSt;t.disabled=false});break}
     case'back':switchTab(prevView&&prevView!=='ajustes'?prevView:'armario');break;
@@ -1831,6 +1844,23 @@ $('#tabbar').innerHTML=gseg('tab',VIEWS.map(v=>[v,TABI[v]+'<span>'+TITLES[v]+'</
 {const tb=$('#tabbar .gtr'),ref=tb.querySelectorAll('button.gopt')[3];const cam=document.createElement('button');cam.type='button';cam.className='tabcam';cam.dataset.act='helper';cam.setAttribute('aria-label','Fotografar peça: adicionar ao armário ou à lista de desejos');cam.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';tb.insertBefore(cam,ref);
  const ln=$('#tabbar .glin'),sp=ln.children[3];const gh=document.createElement('span');gh.className='tabcam';gh.style.visibility='hidden';ln.insertBefore(gh,sp)}
 initG($('#tabbar'));
+/* ===== Clima de hoje (Open-Meteo, só no app próprio) ===== */
+let WX=null;try{const c=JSON.parse(localStorage.getItem('avesso.wx')||'null');if(c&&Date.now()-c.at<36e5*3)WX=c}catch(e){}
+const wxClima=t=>t>=27?'Calor':t<=18?'Frio':'Ameno';
+const WXI=c=>c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':(c<=67||(c>=80&&c<=82))?'🌧️':(c<=77||c===85||c===86)?'❄️':'⛈️';
+function wxLine(){if(!WX)return'';const cl=wxClima(WX.max);return `<span class="wxe">${WXI(WX.code)}</span><span><b>${Math.round(WX.now)}°</b> agora · máx ${Math.round(WX.max)}° · mín ${Math.round(WX.min)}°<small>Dia ${cl==='Calor'?'quente: tecidos leves e cores claras':cl==='Frio'?'frio: vale uma camada por cima':'ameno: camada leve opcional'}</small></span>`}
+async function wxGet(ask){if(!window.__own||!navigator.geolocation)return null;
+  if(WX&&Date.now()-WX.at<18e5)return WX;
+  let ok='0';try{ok=localStorage.getItem('avesso.wxok')||'0'}catch(e){}if(!ask&&ok!=='1')return null;
+  try{const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{maximumAge:36e5,timeout:12000}));
+    try{localStorage.setItem('avesso.wxok','1')}catch(e){}
+    const la=pos.coords.latitude.toFixed(2),lo=pos.coords.longitude.toFixed(2);
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`);
+    if(!r.ok)throw 0;const j=await r.json();
+    WX={now:j.current.temperature_2m,code:j.current.weather_code,max:j.daily.temperature_2m_max[0],min:j.daily.temperature_2m_min[0],at:Date.now()};
+    try{localStorage.setItem('avesso.wx',JSON.stringify(WX))}catch(e){}
+    climaV=wxClima(WX.max);if($('#climaw'))renderAiSegs();return WX}catch(e){return null}}
+if(window.__own)setTimeout(()=>wxGet(false).then(w=>{if(w&&curView==='diario')rerender('diario')}),1500);
 function renderAiSegs(){$('#climaw').innerHTML=gseg('clima',[['Calor','Calor'],['Ameno','Ameno'],['Frio','Frio']],climaV);$('#occw').innerHTML=gseg('occ',Object.keys(OCCS).map(o=>[o,o]),occV,{scroll:true});initG($('#aibox'))}
 renderAiSegs();
 switchTab((location.hash||'#armario').slice(1),true);connect();
@@ -1843,6 +1873,15 @@ if(typeof claude!=='undefined'&&claude.use){
 }
 </script>
 <style id="extra">
+.wxl{display:flex;align-items:center;gap:10px;margin:2px 0 10px;font-size:15px}.wxl .wxe{font-size:28px;line-height:1}.wxl small{display:block;color:var(--ink2);font-size:12.5px;margin-top:1px}
+.ajh{margin:22px 16px 7px;font-size:13px;color:var(--ink2);text-transform:uppercase;letter-spacing:.03em}.ajh:first-child{margin-top:4px}
+.card.ajg{padding:0;overflow:hidden;margin-bottom:6px}.ajpad{padding:12px 14px}.ajsm{display:block;font-size:13px;color:var(--ink2);margin-bottom:8px}
+.ajr{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 14px;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;text-align:start;text-decoration:none;position:relative}
+.ajr+.ajr::before,.ajpad+.ajr::before{content:"";position:absolute;top:0;left:14px;right:0;border-top:.5px solid var(--sep)}.ajr:has(.ajri)+.ajr::before{left:56px}
+.ajr.tap{cursor:pointer}.ajr.tap:active{background:var(--fill2)}.ajri{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}.ajri svg{width:18px;height:18px}
+.ajrt{flex:1;min-width:0}.ajrv{color:var(--ink2);font-size:15px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ajrc{color:var(--ink3);font-size:20px;line-height:1}
+.ajr.red{color:#ff3b30;justify-content:center}.ajr.red .ajrt{flex:none}.ajhelp b{display:block;font-size:14px;margin:4px 0 2px}.ajhelp .steps{margin:0 0 8px}
+.card.ajg.ajpad{padding:12px 16px}.ajfoot{text-align:center;color:var(--ink3);font-size:12px;margin:22px 0 6px;line-height:1.5}
 /* quadrado de adicionar no fim da grade */
 .addpc{align-items:center;justify-content:center;gap:6px;min-height:200px;padding:16px;text-align:center;background:transparent!important;border:1.5px dashed var(--sep)!important;box-shadow:none;color:var(--ink);cursor:pointer}.addpc .addi{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:300;background:var(--ink);color:var(--bg2)}.addpc b{font-size:14px}.addpc span:last-child{font-size:12px;color:var(--ink2)}
 </style>
