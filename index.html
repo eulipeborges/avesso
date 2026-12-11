@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Avesso</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://jjljhqjjhbnszngltabk.supabase.co wss://jjljhqjjhbnszngltabk.supabase.co https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:; font-src 'self' data:; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,7 +21,7 @@
 <script src="shim.js"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})</script>
 
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='.4' y2='1'><stop offset='0' stop-color='%234aa3ff'/><stop offset='1' stop-color='%230650c7'/></linearGradient></defs><rect width='100' height='100' rx='23' fill='url(%23g)'/><g fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' transform='translate(12 9) scale(.76)'><path d='M44 20a6 6 0 1 1 8.9 5.2c-1.8 1-2.9 2.2-2.9 4.2V33'/><path d='M50 33 20 84M50 33l30 51M29.5 68h41'/></g></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%231BC6FB'/><stop offset='1' stop-color='%231D5FF0'/></linearGradient></defs><rect width='100' height='100' rx='23' fill='url(%23g)'/><g fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' transform='translate(12 9) scale(.76)'><path d='M44.2 19.5a6.2 6.2 0 1 1 9.1 5.4c-2 1.1-3.3 2.5-3.3 4.8v3' stroke-width='5.4'/><path d='M50 33 24 79M50 33l26 46' stroke-width='8.6'/><path d='M30.5 66.5h39' stroke-width='8.6'/></g></svg>">
 <meta name="claude:search" content="Armário virtual com cara de app nativo do iPhone: barra de abas de vidro, títulos grandes, folhas que sobem e menu de toque longo. Cadastre roupas por foto ou escrevendo o nome com foto gerada por IA, monte looks completos com nota de harmonia, registre o que usou num diário com calendário, custo por uso, peças esquecidas, cesto de roupa, compras inteligentes e mala de viagem. Parecido com Indyx, Whering ou um closet digital.">
 <style>
 /* VOICE: app nativo do iOS, silencioso e rápido
@@ -48,9 +50,9 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui
 #intro.out{opacity:0;pointer-events:none}
 #intro .ib{display:grid;justify-items:center;gap:14px;transform:translateY(-3vh);transition:transform .55s cubic-bezier(.4,0,.2,1),filter .5s}
 #intro.out .ib{transform:translateY(-3vh) scale(1.18);filter:blur(4px)}
-#intro .ic{width:104px;height:104px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(160deg,#4aa3ff 0%,#0a6cf0 55%,#0650c7 100%);box-shadow:0 14px 34px rgb(10 90 220/.32),inset 0 1px 0 rgb(255 255 255/.35);animation:ipop .8s cubic-bezier(.34,1.56,.64,1) .05s both}
+#intro .ic{width:104px;height:104px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(180deg,#1BC6FB 0%,#1E8CF6 50%,#1D5FF0 100%);box-shadow:0 14px 34px rgb(30 110 240/.3),inset 0 1px 0 rgb(255 255 255/.35);animation:ipop .8s cubic-bezier(.34,1.56,.64,1) .05s both}
 #intro .ic svg{width:66px;height:66px;overflow:visible}
-#intro .ic path{stroke-dasharray:140;stroke-dashoffset:140;animation:idraw .75s cubic-bezier(.6,0,.2,1) .35s forwards}
+#intro .ic path{stroke-dasharray:110;stroke-dashoffset:110;animation:idraw .75s cubic-bezier(.6,0,.2,1) .35s forwards}
 #intro .nm{font:700 30px/1.1 -apple-system,"SF Pro Display",system-ui,Helvetica,Arial,sans-serif;letter-spacing:-.02em;color:var(--ink);opacity:0;animation:iup .6s cubic-bezier(.2,.8,.2,1) .55s forwards;margin-top:6px}
 #intro .sb{font:500 15px/1.3 -apple-system,system-ui,Helvetica,Arial,sans-serif;color:var(--ink2);opacity:0;animation:iup .6s cubic-bezier(.2,.8,.2,1) .7s forwards}
 @keyframes ipop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
@@ -58,7 +60,7 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui
 @keyframes iup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#intro .ic,#intro .nm,#intro .sb{animation:none;opacity:1}#intro .ic path{animation:none;stroke-dashoffset:0}#intro.out .ib{transform:translateY(-3vh);filter:none}}
 </style>
-<div id="intro" role="img" aria-label="Avesso"><div class="ib"><div class="ic"><svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M44 20a6 6 0 1 1 8.9 5.2c-1.8 1-2.9 2.2-2.9 4.2V33"/><path d="M50 33 20 84M50 33l30 51M29.5 68h41"/></svg></div><div class="nm">Avesso</div><div class="sb">Seu armário, do seu jeito.</div></div></div>
+<div id="intro" role="img" aria-label="Avesso"><div class="ib"><div class="ic"><svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M44.2 19.5a6.2 6.2 0 1 1 9.1 5.4c-2 1.1-3.3 2.5-3.3 4.8v3" stroke-width="5.4"/><path d="M50 33 24 79M50 33l26 46" stroke-width="8.6"/><path d="M30.5 66.5h39" stroke-width="8.6"/></svg></div><div class="nm">Avesso</div><div class="sb">Seu armário, do seu jeito.</div></div></div>
 <script>(function(){var el=document.getElementById('intro');if(!el)return;var rm=matchMedia('(prefers-reduced-motion: reduce)').matches,done=false;
 function go(){if(done)return;done=true;el.classList.add('out');setTimeout(function(){el.remove()},600)}
 el.addEventListener('click',go);setTimeout(go,rm?700:1900)})()</script>
@@ -108,7 +110,7 @@ body.back .fab,body:not([data-v=armario]) .fab{opacity:0;transform:scale(.6);poi
 .wv-good .wv-n b,.wv-good h3{color:var(--good)}.wv-warn .wv-n b,.wv-warn h3{color:var(--warn)}.wv-bad .wv-n b,.wv-bad h3{color:var(--bad)}
 .mm{display:grid;gap:4px;font-size:12px;text-align:center;width:84px;flex:none}.mm .pt{display:block;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--bg3)}.mm .pt img{width:100%;height:100%;object-fit:cover}
 .wish{padding:0 0 0 14px;overflow:hidden}
-.wishnew{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:14px 14px 14px 0;text-align:start;border-bottom:.5px solid var(--sep)}
+a.wishnew{color:inherit;text-decoration:none}.wishnew{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:14px 14px 14px 0;text-align:start;border-bottom:.5px solid var(--sep)}
 .wishnew:last-child{border-bottom:0}
 .wishnew .wi{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#2f8bff,#0a5bd8);flex:none}.wishnew .wi svg{width:24px;height:24px}
 .wishnew .tx{flex:1;display:grid;gap:2px}.wishnew .tx b{font-size:16px;font-weight:600}.wishnew .tx span{font-size:13px;color:var(--ink2);line-height:1.3}
@@ -1695,16 +1697,25 @@ async function shareLook(ids,nome){
   const url=c.toDataURL('image/jpeg',.9);
   openSheet(`<div class="dz"><div class="grab"></div><span></span><h2>Compartilhar</h2><button class="nb r" data-act="close">OK</button></div><img class="shimg" src="${url}" alt="Imagem do look"><p class="istat">Toque e segure a imagem para salvar nas Fotos ou compartilhar. No computador, clique com o botão direito.</p>`);
 }
-let gOpen=false,segSt='';
+let gOpen=false,segSt='';const APPV='1.0',CONTATO=(window.__avessoContato||'').includes('@')?'mailto:'+window.__avessoContato+'?subject=Avesso':'https://github.com/eulipeborges/avesso/issues';
 function renderAjustes(){
   const cz=S.items.filter(i=>i.cesto).length;
   $('#ajustes').innerHTML=`<div class="card ajc">
   <p class="lbl">Aparência</p><div style="margin-bottom:14px">${gseg('ap',[['auto','Automático'],['light','Claro'],['dark','Escuro']],document.documentElement.dataset.ap||'auto')}</div>
   <p class="lbl">Fundo das fotos recortadas</p><div>${gseg('bgp',Object.entries(BGS),bgPref)}</div></div>
   <div class="card ajc grp"><div class="f"><span>Sincronização</span><span style="text-align:end;color:var(--ink2)">${esc(syncTxt)}</span></div><div class="f"><span>Recorte inteligente</span><span style="text-align:end;color:var(--ink2)" id="segst">${esc(segSt||"Toque em Ativar")}</span></div><div class="f"><span>Fotos com IA</span><span style="text-align:end;color:var(--ink2)">${cloudOn?'Ativas (Muse)':'Indisponíveis aqui'}</span></div></div>
-  <div class="sact" style="margin:4px 0 14px">${segSt==="Ativo"?"":`<button class="btn pri" data-act="segnow">Ativar recorte inteligente</button>`}<button class="btn" data-act="stdall">Padronizar todas as fotos</button><button class="btn" data-act="bkexp">Exportar backup</button><button class="btn" data-act="bkimp">Importar backup</button>${window.__own?`<button class="btn red" data-act="logout">Sair da conta</button>`:""}${cz?`<button class="btn" data-act="cleanall">Tirar tudo do cesto (${cz})</button>`:''}${desk?'<button class="btn" data-act="deskinstall">Instalar no computador</button>':''}</div>
+  <div class="sact" style="margin:4px 0 14px">${segSt==="Ativo"?"":`<button class="btn pri" data-act="segnow">Ativar recorte inteligente</button>`}<button class="btn" data-act="stdall">Padronizar todas as fotos</button><button class="btn" data-act="bkexp">Exportar backup</button><button class="btn" data-act="bkimp">Importar backup</button>${cz?`<button class="btn" data-act="cleanall">Tirar tudo do cesto (${cz})</button>`:''}${desk?'<button class="btn" data-act="deskinstall">Instalar no computador</button>':''}</div>
   <div class="card wish"><button class="wishnew" data-act="guidetg" aria-expanded="${gOpen}"><span class="wi gd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="9" r="4"/><circle cx="15.5" cy="9" r="4"/><circle cx="12" cy="15" r="4"/></svg></span><span class="tx"><b>Guia de estilo</b><span>Círculo das cores, neutros, camadas e combinações.</span></span><span class="chev" style="transition:transform .3s;${gOpen?'transform:rotate(90deg)':''}">›</span></button></div>
   <div id="guide" ${gOpen?'':'hidden'}></div>
+  ${window.__own?`<p class="lbl" style="margin-top:16px">Conta e privacidade</p>
+  <div class="card ajc grp"><div class="f"><span>Conta</span><span style="text-align:end;color:var(--ink2);overflow:hidden;text-overflow:ellipsis">${esc(window.__avessoEmail||'—')}</span></div><div class="f"><span>Versão</span><span style="text-align:end;color:var(--ink2)">Avesso ${APPV}</span></div></div>
+  <div class="card wish">
+   <a class="wishnew" href="privacidade.html" target="_blank" rel="noopener"><span class="tx"><b>Política de Privacidade</b><span>Quais dados guardamos, para quê, e seus direitos (LGPD).</span></span><span class="chev">›</span></a>
+   <a class="wishnew" href="termos.html" target="_blank" rel="noopener"><span class="tx"><b>Termos de Uso</b><span>Regras de uso do app.</span></span><span class="chev">›</span></a>
+   <a class="wishnew" href="${CONTATO}" target="_blank" rel="noopener"><span class="tx"><b>Fale conosco</b><span>Dúvidas, problemas ou pedidos sobre seus dados.</span></span><span class="chev">›</span></a>
+   <button class="wishnew" data-act="bkexp"><span class="tx"><b>Baixar meus dados</b><span>Tudo o que você cadastrou, num arquivo.</span></span><span class="chev">›</span></button>
+  </div>
+  <div class="sact" style="margin:0 0 6px"><button class="btn" data-act="logout">Sair da conta</button><button class="btn red" data-act="delacct">Excluir minha conta</button></div>`:''}
   <p class="lbl" style="margin-top:16px">Na tela de início do iPhone</p><ol class="steps"><li>Abra o link do armário no Safari.</li><li>Toque em Compartilhar.</li><li>“Adicionar à Tela de Início”.</li></ol>
   <p class="lbl">Dicas</p><ol class="steps"><li>Toque e segure uma peça ou look para o menu rápido.</li><li>Toque de novo na aba atual para voltar ao topo.</li><li>Arraste a tela para baixo para fechar.</li></ol>`;
   initG($('#ajustes'));if(gOpen)renderGuide();
@@ -1761,6 +1772,7 @@ document.addEventListener('click',ev=>{
       const blob=new Blob([txt],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='avesso-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Backup exportado');break}
     case'bkimp':{const inp=document.createElement('input');inp.type='file';inp.accept='application/json,.json';inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;try{const j=JSON.parse(await f.text());let n=0;for(const k of['items','looks','wears','wish'])for(const o of(Array.isArray(j[k])?j[k]:[]))if(o&&typeof o.id==='string'){put(k,o,true);n++}changed();toast(n+' registros importados')}catch(e){toast('Arquivo de backup inválido')}};inp.click();break}
     case'logout':if(window.__avessoLogout)window.__avessoLogout();break;
+    case'delacct':{if(!window.__avessoDelete)break;const c=prompt('Isso apaga sua conta e TODAS as suas peças, looks, diário e desejos, para sempre. Não dá para desfazer.\n\nSe quiser guardar uma cópia, cancele e use “Baixar meus dados” antes.\n\nPara confirmar, digite EXCLUIR:');if(c===null)break;if(c.trim().toUpperCase()!=='EXCLUIR'){toast('Exclusão cancelada');break}t.disabled=true;window.__avessoDelete().catch(()=>{t.disabled=false;toast('Não consegui excluir agora. Tente de novo.')});break}
     case'altwish':if(HP&&HP.ev&&HP.ev.alt){put('wish',{...HP.ev.alt,id:uid(),created:Date.now()});toast('Sugestão salva na lista de desejos');const y=$('.sheet').scrollTop;HP.ev.altSaved=true;hpRender();$('.sheet').scrollTop=y}break;
     case'setcol':setLookCol(d.col);break;
     case'setcolnew':{const v=($('#newcol')?.value||'').trim();if(v)setLookCol(v);break}

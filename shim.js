@@ -15,17 +15,19 @@ window.__own = true;
   /* ---------- tela de login ---------- */
   function loginUI(sb) {
     return new Promise(function (resolve) {
-      var css = '#auth{position:fixed;inset:0;z-index:998;display:grid;place-items:center;background:var(--bg);padding:24px}#auth form{width:min(360px,100%);display:grid;gap:12px;text-align:center}#auth .ic{width:76px;height:76px;margin:0 auto 6px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(160deg,#4aa3ff,#0a6cf0 55%,#0650c7);box-shadow:0 10px 26px rgb(10 90 220/.3)}#auth h1{font:700 28px/1.1 -apple-system,system-ui,sans-serif;margin:0}#auth p{margin:0 0 6px;color:var(--ink2);font-size:15px}#auth input{font:17px -apple-system,system-ui,sans-serif;padding:14px 16px;border-radius:12px;border:0;background:var(--bg2);color:var(--ink);outline:none}#auth input:focus{box-shadow:0 0 0 2px var(--acc)}#auth button{font:600 17px -apple-system,system-ui,sans-serif;min-height:50px;border-radius:14px;border:0;cursor:pointer}#auth .pri{background:var(--acc);color:#fff}#auth .sec{background:none;color:var(--acc);display:block;width:100%;text-align:center;justify-content:center}#auth .msg{min-height:20px;font-size:14px;color:var(--bad)}#auth .msg.ok{color:var(--good)}';
+      var css = '#auth{position:fixed;inset:0;z-index:998;display:grid;place-items:center;background:var(--bg);padding:24px}#auth form{width:min(360px,100%);display:grid;gap:12px;text-align:center}#auth .ic{width:76px;height:76px;margin:0 auto 6px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(180deg,#1BC6FB,#1E8CF6 50%,#1D5FF0);box-shadow:0 10px 26px rgb(30 110 240/.3)}#auth h1{font:700 28px/1.1 -apple-system,system-ui,sans-serif;margin:0}#auth p{margin:0 0 6px;color:var(--ink2);font-size:15px}#auth input{font:17px -apple-system,system-ui,sans-serif;padding:14px 16px;border-radius:12px;border:0;background:var(--bg2);color:var(--ink);outline:none}#auth input:focus{box-shadow:0 0 0 2px var(--acc)}#auth button{font:600 17px -apple-system,system-ui,sans-serif;min-height:50px;border-radius:14px;border:0;cursor:pointer}#auth .pri{background:var(--acc);color:#fff}#auth .sec{background:none;color:var(--acc);display:block;width:100%;text-align:center;justify-content:center}#auth .msg{min-height:20px;font-size:14px;color:var(--bad)}#auth .msg.ok{color:var(--good)}';
       var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
       var el = document.createElement('div'); el.id = 'auth';
-      el.innerHTML = '<form autocomplete="on"><div class="ic"><svg width="46" height="46" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M44 20a6 6 0 1 1 8.9 5.2c-1.8 1-2.9 2.2-2.9 4.2V33"/><path d="M50 33 20 84M50 33l30 51M29.5 68h41"/></svg></div><h1>Avesso</h1><p id="amode">Entre para ver seu armário em qualquer aparelho.</p><input id="aem" type="email" inputmode="email" autocomplete="email" placeholder="E-mail" required><input id="apw" type="password" autocomplete="current-password" placeholder="Senha (mínimo 6 caracteres)" minlength="6" required><div class="msg" id="amsg"></div><button class="pri" type="submit" id="ago">Entrar</button><button class="sec" type="button" id="aswap">Criar conta</button><button class="sec" type="button" id="alocal" style="font-weight:400;font-size:15px">Usar sem conta, só neste aparelho</button></form>';
+      el.innerHTML = '<form autocomplete="on"><div class="ic"><svg width="50" height="50" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M44.2 19.5a6.2 6.2 0 1 1 9.1 5.4c-2 1.1-3.3 2.5-3.3 4.8v3" stroke-width="5.4"/><path d="M50 33 24 79M50 33l26 46" stroke-width="8.6"/><path d="M30.5 66.5h39" stroke-width="8.6"/></svg></div><h1>Avesso</h1><p id="amode">Entre para ver seu armário em qualquer aparelho.</p><input id="aem" type="email" inputmode="email" autocomplete="email" placeholder="E-mail" required><input id="apw" type="password" autocomplete="current-password" placeholder="Senha (mínimo 6 caracteres)" minlength="6" required><label id="aterm" style="display:none;gap:10px;align-items:flex-start;text-align:start;font-size:13px;color:var(--ink2)"><input type="checkbox" id="acheck" style="width:20px;height:20px;padding:0;margin-top:1px;flex:none"><span>Li e aceito os <a href="termos.html" target="_blank" style="color:var(--acc)">Termos de Uso</a> e a <a href="privacidade.html" target="_blank" style="color:var(--acc)">Política de Privacidade</a>.</span></label><div class="msg" id="amsg"></div><button class="pri" type="submit" id="ago">Entrar</button><button class="sec" type="button" id="aswap">Criar conta</button><button class="sec" type="button" id="aforgot" style="font-weight:400;font-size:15px">Esqueci minha senha</button><button class="sec" type="button" id="alocal" style="font-weight:400;font-size:15px">Usar sem conta, só neste aparelho</button></form>';
       document.body.appendChild(el);
       var creating = false, $ = function (i) { return document.getElementById(i) };
-      $('aswap').onclick = function () { creating = !creating; $('ago').textContent = creating ? 'Criar conta' : 'Entrar'; $('aswap').textContent = creating ? 'Já tenho conta' : 'Criar conta'; $('apw').autocomplete = creating ? 'new-password' : 'current-password'; $('amsg').textContent = '' };
+      $('aswap').onclick = function () { creating = !creating; $('ago').textContent = creating ? 'Criar conta' : 'Entrar'; $('aswap').textContent = creating ? 'Já tenho conta' : 'Criar conta'; $('apw').autocomplete = creating ? 'new-password' : 'current-password'; $('amsg').textContent = ''; $('aterm').style.display = creating ? 'flex' : 'none'; $('aforgot').style.display = creating ? 'none' : 'block' };
+      $('aforgot').onclick = async function () { var m = $('amsg'), em = $('aem').value.trim(); if (!em) { m.className = 'msg'; m.textContent = 'Digite seu e-mail acima e toque de novo.'; return } m.className = 'msg'; m.textContent = 'Enviando…'; var r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname }); m.className = r.error ? 'msg' : 'msg ok'; m.textContent = r.error ? String(r.error.message) : 'Se esse e-mail tiver conta, enviamos um link para criar uma senha nova. Abra o link neste aparelho.' };
       $('alocal').onclick = function () { el.remove(); resolve(null) };
       el.querySelector('form').onsubmit = async function (ev) {
         ev.preventDefault(); var m = $('amsg'); m.className = 'msg'; m.textContent = 'Aguarde…'; $('ago').disabled = true;
         var email = $('aem').value.trim(), pw = $('apw').value;
+        if (creating && !$('acheck').checked) { m.textContent = 'Para criar a conta, aceite os Termos e a Política de Privacidade.'; $('ago').disabled = false; return }
         try {
           var r = creating ? await sb.auth.signUp({ email: email, password: pw, options: { emailRedirectTo: location.origin + location.pathname } }) : await sb.auth.signInWithPassword({ email: email, password: pw });
           if (r.error) throw r.error;
@@ -44,6 +46,23 @@ window.__own = true;
     if (!userP) userP = sbP.then(async function (sb) { var s = await sb.auth.getSession(); return s.data && s.data.session ? s.data.session.user : loginUI(sb) }).catch(function () { return null });
     return userP;
   }
+  window.__avessoContato = '';
+  sbP.then(function (sb) {
+    sb.auth.getSession().then(function (r) { var u = r.data && r.data.session && r.data.session.user; if (u) window.__avessoEmail = u.email });
+    sb.auth.onAuthStateChange(function (ev, session) {
+      if (session && session.user) window.__avessoEmail = session.user.email;
+      if (ev === 'PASSWORD_RECOVERY') setTimeout(async function () {
+        var pw = prompt('Crie sua nova senha (mínimo 6 caracteres):'); if (!pw) return;
+        var r = await sb.auth.updateUser({ password: pw }); alert(r.error ? 'Não consegui trocar a senha: ' + r.error.message : 'Senha alterada. Pronto!');
+      }, 400);
+    });
+  });
+  window.__avessoDelete = async function () {
+    var sb = await sbP; var r = await sb.functions.invoke('avesso-conta', { body: { confirm: 'EXCLUIR' } });
+    if (r.error || !r.data || !r.data.ok) throw new Error('falhou');
+    await sb.auth.signOut(); try { indexedDB.deleteDatabase('avesso-cache'); localStorage.clear() } catch (e) { }
+    alert('Sua conta e todos os seus dados foram excluídos.'); location.reload();
+  };
   window.__avessoLogout = function () { sbP.then(function (sb) { return sb.auth.signOut() }).then(function () { try { indexedDB.deleteDatabase('avesso-cache') } catch (e) { } location.reload() }) };
 
   /* ---------- coleções no formato que o app espera ---------- */
