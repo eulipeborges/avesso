@@ -1402,12 +1402,13 @@ hpIn.addEventListener('change',()=>{const f=hpIn.files&&hpIn.files[0];hpIn.value
 function helperOpen(){hpIn.click()}
 const HP_STEPS=['Olhando a peça…','Identificando o tipo…','Lendo cor e tecido…','Procurando marca e detalhes…','Preenchendo tudo pra você…'];
 function hpScanHTML(){return `<div class="dz"><div class="grab"></div><button class="nb" data-act="close">Cancelar</button><h2>${HP.wish?'Antes de comprar':'Ajudante'}</h2><span></span></div>
-  <div class="hp-scan"><div class="hp-ph">${thumb(HP.item)}<i class="hp-beam"></i></div><p class="hp-step" id="hpstep">${HP_STEPS[0]}</p><p class="hint" style="text-align:center;margin:0">A IA está lendo a foto. Leva alguns segundos.</p></div>`}
+  <div class="hp-scan"><div class="hp-ph">${thumb(HP.item)}<i class="hp-beam"></i></div><p class="hp-step" id="hpstep">${HP_STEPS[0]}</p><p class="hint" style="text-align:center;margin:0">A IA está lendo a foto. Leva alguns segundos.</p><button class="btn" id="hpskip" data-act="hpskip" hidden style="margin:14px auto 0;display:block">Preencher eu mesmo</button></div>`}
 function hpRow(k,v){return v?`<div class="f"><span>${k}</span><span class="hp-v">${v}</span></div>`:''}
 function hpReviewHTML(){const e=HP.item,ai=HP.photoMode==='ai';
   const form=e.cat==='acc'?'':['','Casual','Smart casual','Social'][e.formality]||'';
   const cl={calor:'Calor',frio:'Frio',qualquer:'Qualquer clima'}[e.clima]||'';
   return `<div class="dz"><div class="grab"></div><button class="nb" data-act="close">Cancelar</button><h2>${HP.wish?'Antes de comprar':'Ajudante'}</h2><button class="nb r" data-act="${HP.wish?'hpwish':'hpadd'}">${HP.wish?'Salvar':'Adicionar'}</button></div>
+  ${HP.late?`<div class="hplate"><span>✨ A IA terminou de ler: <b>${esc(HP.late.nome||HP.late.tipo||'peça')}</b></span><button class="btn sm pri" data-act="hplate">Usar</button><button class="btn sm" data-act="hplateno">Ignorar</button></div>`:''}
   <div class="hp-hero"><div class="hp-ph sm ${ai?'aiw':''}">${thumb(e)}${ai?'<span class="hp-ai">IA</span>':''}</div>
    <div class="hp-id"><span class="hp-ok">${HP.ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg> Identifiquei':'Confira os dados'}</span>
    <input class="hp-name" id="hpname" value="${esc(e.name)}" maxlength="60" aria-label="Nome da peça" placeholder="Nome da peça">
@@ -1424,27 +1425,7 @@ function hpCut(h){try{if(h.piece){h.cut=composePiece(h.piece,bgHex(bgPref));retu
 function hpSetMode(v){if(!HP)return;HP.photoMode=v;HP.item.photo=v==='cut'&&HP.cut?HP.cut:HP.orig}
 function hpRender(){const sh=$('.sheet');if(!sh||!HP)return;sh.innerHTML=HP.state==='scan'?hpScanHTML():hpReviewHTML();initG(sh)}
 const withTimeout=(p,ms,code)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({code:code||'timeout'}),ms))]);
-async function helperRun(file){
-  const url=URL.createObjectURL(file);let img;
-  try{img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=url})}catch(e){URL.revokeObjectURL(url);toast('Não consegui abrir essa imagem.');return}
-  const draw=(max,q)=>{const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return c};
-  const photo=draw(560).toDataURL('image/jpeg',.78);
-  const blob=await new Promise(r=>draw(window.__own?720:1024).toBlob(r,'image/jpeg',.82));URL.revokeObjectURL(url);
-  const it=newItem('top');it.photo=photo;it.color=dominant(img);it.colorName=nearest(it.color);it.autoName=false;it.name='';
-  HP={state:'scan',item:it,photoMode:'mine',ok:false,en:'',mat:'',msg:'',img,orig:photo,box:null,cut:null,wish:hpWishNext};hpWishNext=false;
-  if(edit)closeEdit(true);else closeSheet(true);
-  openSheet(hpScanHTML(),{onClose:()=>{HP=null;clearInterval(hpTick)}});
-  let k=0;clearInterval(hpTick);hpTick=setInterval(()=>{const el=$('#hpstep');if(!el){clearInterval(hpTick);return}k=Math.min(k+1,HP_STEPS.length-1);el.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:380,easing:'ease-out'});el.textContent=HP_STEPS[k]},1600);
-  const me=HP,t0=Date.now();let v=null;let segP=0;const cutP=cutPiece(img,p=>{segP=p}).catch(()=>null);
-  const segT=setInterval(()=>{if(segP>0&&segP<1){const el=$('#hpstep');if(el)el.textContent=`Preparando o recorte inteligente… ${Math.round(segP*100)}%`}},400);
-  try{if(!sampleFn)throw{code:'none'};const lim=sampleFn.limits?await sampleFn.limits():null;if(!lim||!lim.images)throw{code:'noimg'};
-    const subs=Object.entries(CATS).map(([k,c])=>`${c.l}: ${c.subs.join(', ')}`).join('\n');
-    const prompt=`Você é um especialista em moda masculina catalogando uma peça para um armário virtual. Olhe a FOTO e identifique a peça principal (se houver várias, a mais central/destacada).\n\nTIPOS PERMITIDOS (use exatamente um destes nomes em "tipo"):\n${subs}\n\nCORES PERMITIDAS (use exatamente uma em "cor", a cor predominante da peça, não do fundo): ${PAL.map(p=>p[0]).join(', ')}\n\nResponda só com JSON:\n{"ehRoupa":true/false,"tipo":"...","cor":"...","nome":"nome curto e natural em português, ex.: Camiseta branca oversized, Tênis Nike Air Force 1 branco","descricao":"1 frase com material, modelagem e detalhes visíveis","material":"ex.: algodão, couro, jeans, malha (ou vazio)","marca":"só se a marca estiver visível (logo/etiqueta); senão vazio","formalidade":1|2|3 (1 casual, 2 smart casual, 3 social),"caimento":"Justo"|"Regular"|"Oversized","clima":"calor"|"qualquer"|"frio","caixa":[x0,y0,x1,y1] (retângulo que envolve SÓ a peça, frações de 0 a 1 da largura e altura da foto, com folga mínima),"en":"frase em inglês de até 16 palavras descrevendo a peça para um gerador de imagem (cor, material, estilo, detalhes; sem marca)"}`;
-    v=await withTimeout(sampleFn.json(prompt,{images:[blob],modelTier:'default'}),window.__own?55000:30000,'timeout');
-  }catch(e){v=null;me.msg=e&&e.code==='timeout'?'A IA demorou demais e não leu a peça. Confira o tipo e a cor abaixo antes de salvar.':e&&e.code==='rate_limited'?'Muitos pedidos seguidos: a IA pediu uma pausa. Preenchi o que deu pela foto; confira.':e&&(e.code==='none'||e.code==='noimg'||e.code==='not_granted')?'A leitura por IA não está disponível aqui. Preenchi a cor pela foto; confira o resto.':'A IA não conseguiu ler a foto agora. Preenchi a cor pela foto; confira o resto.'}
-  if(HP!==me)return;clearInterval(hpTick);
-  const e=me.item;
-  if(v&&typeof v==='object'){
+function hpApplyV(me,v){const e=me.item;
     if(v.ehRoupa===false)me.msg='Não parece uma peça de roupa. Se for, ajuste os dados abaixo.';
     const sub=typeof v.tipo==='string'&&SUB[v.tipo]?v.tipo:null;
     if(sub){e.sub=sub;e.cat=catOfSub(sub);const d=SUB[sub];e.formality=d[1];e.clima=d[2];me.ok=true}
@@ -1458,7 +1439,33 @@ async function helperRun(file){
     if(typeof v.material==='string')me.mat=v.material.trim().slice(0,40);
     if(typeof v.en==='string'&&v.en.length<200)me.en=v.en.replace(/[^\w\s,'-]/g,'').trim();
     if(Array.isArray(v.caixa)&&v.caixa.length===4&&v.caixa.every(n=>typeof n==='number'&&n>=-.05&&n<=1.05)){const c=v.caixa.map(n=>Math.min(1,Math.max(0,n>1.05?n/1000:n)));if(c[2]-c[0]>.05&&c[3]-c[1]>.05)me.box=c}
-  }
+  
+}
+async function helperRun(file){
+  const url=URL.createObjectURL(file);let img;
+  try{img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=url})}catch(e){URL.revokeObjectURL(url);toast('Não consegui abrir essa imagem.');return}
+  const draw=(max,q)=>{const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return c};
+  const photo=draw(560).toDataURL('image/jpeg',.78);
+  const blob=await new Promise(r=>draw(window.__own?720:1024).toBlob(r,'image/jpeg',.82));URL.revokeObjectURL(url);
+  const it=newItem('top');it.photo=photo;it.color=dominant(img);it.colorName=nearest(it.color);it.autoName=false;it.name='';
+  HP={state:'scan',item:it,photoMode:'mine',ok:false,en:'',mat:'',msg:'',img,orig:photo,box:null,cut:null,wish:hpWishNext};hpWishNext=false;
+  if(edit)closeEdit(true);else closeSheet(true);
+  openSheet(hpScanHTML(),{onClose:()=>{HP=null;clearInterval(hpTick)}});
+  let k=0;clearInterval(hpTick);hpTick=setInterval(()=>{const el=$('#hpstep');if(!el){clearInterval(hpTick);return}k=Math.min(k+1,HP_STEPS.length-1);el.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:380,easing:'ease-out'});el.textContent=HP_STEPS[k]},1600);
+  const me=HP,t0=Date.now();let v=null;let segP=0;let skipR;const skipP=new Promise(r=>skipR=r);me.skip=()=>skipR('__skip');
+  setTimeout(()=>{const b=$('#hpskip');if(b&&HP===me&&me.state==='scan'){b.hidden=false;anim(b,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:300,easing:SP})}},8000);const cutP=cutPiece(img,p=>{segP=p}).catch(()=>null);
+  const segT=setInterval(()=>{if(segP>0&&segP<1){const el=$('#hpstep');if(el)el.textContent=`Preparando o recorte inteligente… ${Math.round(segP*100)}%`}},400);
+  try{if(!sampleFn)throw{code:'none'};const lim=sampleFn.limits?await sampleFn.limits():null;if(!lim||!lim.images)throw{code:'noimg'};
+    const subs=Object.entries(CATS).map(([k,c])=>`${c.l}: ${c.subs.join(', ')}`).join('\n');
+    const prompt=`Você é um especialista em moda masculina catalogando uma peça para um armário virtual. Olhe a FOTO e identifique a peça principal (se houver várias, a mais central/destacada).\n\nTIPOS PERMITIDOS (use exatamente um destes nomes em "tipo"):\n${subs}\n\nCORES PERMITIDAS (use exatamente uma em "cor", a cor predominante da peça, não do fundo): ${PAL.map(p=>p[0]).join(', ')}\n\nResponda só com JSON:\n{"ehRoupa":true/false,"tipo":"...","cor":"...","nome":"nome curto e natural em português, ex.: Camiseta branca oversized, Tênis Nike Air Force 1 branco","descricao":"1 frase com material, modelagem e detalhes visíveis","material":"ex.: algodão, couro, jeans, malha (ou vazio)","marca":"só se a marca estiver visível (logo/etiqueta); senão vazio","formalidade":1|2|3 (1 casual, 2 smart casual, 3 social),"caimento":"Justo"|"Regular"|"Oversized","clima":"calor"|"qualquer"|"frio","caixa":[x0,y0,x1,y1] (retângulo que envolve SÓ a peça, frações de 0 a 1 da largura e altura da foto, com folga mínima),"en":"frase em inglês de até 16 palavras descrevendo a peça para um gerador de imagem (cor, material, estilo, detalhes; sem marca)"}`;
+    const vP=sampleFn.json(prompt,{images:[blob],modelTier:'default'});
+    const rr=await Promise.race([withTimeout(vP,window.__own?55000:30000,'timeout'),skipP]);
+    if(rr==='__skip'){vP.then(v2=>{if(HP===me&&v2&&typeof v2==='object'){me.late=v2;if(me.state==='review'){const y=$('.sheet')?$('.sheet').scrollTop:0;hpRender();if($('.sheet'))$('.sheet').scrollTop=y}}}).catch(()=>{});throw{code:'skip'}}
+    v=rr;
+  }catch(e){v=null;me.msg=e&&e.code==='skip'?'Preencha os dados da peça abaixo. Se a IA terminar de ler, aviso aqui em cima.':e&&e.code==='timeout'?'A IA demorou demais e não leu a peça. Confira o tipo e a cor abaixo antes de salvar.':e&&e.code==='rate_limited'?'Muitos pedidos seguidos: a IA pediu uma pausa. Preenchi o que deu pela foto; confira.':e&&(e.code==='none'||e.code==='noimg'||e.code==='not_granted')?'A leitura por IA não está disponível aqui. Preenchi a cor pela foto; confira o resto.':'A IA não conseguiu ler a foto agora. Preenchi a cor pela foto; confira o resto.'}
+  if(HP!==me)return;clearInterval(hpTick);
+  const e=me.item;
+  if(v&&typeof v==='object')hpApplyV(me,v);
   if(!e.name)e.name=`${e.sub} ${e.colorName.toLowerCase()}`;
   const el0=$('#hpstep');if(el0)el0.textContent='Recortando a peça…';
   const pc=await withTimeout(cutP,Math.max(2500,22000-(Date.now()-t0)),'cut').catch(()=>null);clearInterval(segT);if(!pc&&segP<1&&!me.msg)me.msg='O recorte inteligente ainda está baixando; usei o recorte simples desta vez. Nas próximas fotos ele já estará pronto.';if(HP!==me)return;me.piece=pc;hpCut(me);if(me.cut){me.photoMode='cut';e.photo=me.cut}
@@ -1774,6 +1781,9 @@ document.addEventListener('click',ev=>{
     case'new':ev.preventDefault();openEdit(null,null,d.catnew);break;
     case'close':edit?closeEdit():closeSheet();break;
     case'settings':settingsSheet();break;
+    case'hpskip':if(HP&&HP.skip){t.disabled=true;t.textContent='Abrindo…';HP.skip()}break;
+    case'hplate':if(HP&&HP.late){const nm=$('#hpname');if(nm)nm.value='';const L=HP.late;HP.late=null;HP.item.name='';hpApplyV(HP,L);if(!HP.item.name)HP.item.name=`${HP.item.sub} ${HP.item.colorName.toLowerCase()}`;HP.msg='';hpRender();toast('Dados da IA aplicados')}break;
+    case'hplateno':if(HP){HP.late=null;hpRender()}break;
     case'wxask':t.disabled=true;wxGet(true).then(w=>{if(w){toast('Clima de hoje: '+wxClima(w.max).toLowerCase());if(curView==='diario')rerender('diario')}else{t.disabled=false;toast('Não consegui pegar o clima. Permita a localização.')}});break;
     case'segnow':{const el=()=>$('#segst');segSt='Baixando… 0%';if(el())el().textContent=segSt;t.disabled=true;
       segLoad(p=>{segSt='Baixando… '+Math.round(p*100)+'%';if(el())el().textContent=segSt}).then(()=>{segSt='Ativo';toast('Recorte inteligente ativo');if(curView==='ajustes')rerender('ajustes')}).catch(e=>{segSt='Falhou: '+String(e&&e.message||e).slice(0,60);if(el())el().textContent=segSt;t.disabled=false});break}
@@ -1875,6 +1885,7 @@ if(typeof claude!=='undefined'&&claude.use){
 }
 </script>
 <style id="extra">
+.hplate{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:light-dark(rgb(0 122 255/.1),rgb(10 132 255/.18));font-size:14px}.hplate span{flex:1;min-width:150px}
 .wxl{display:flex;align-items:center;gap:10px;margin:2px 0 10px;font-size:15px}.wxl .wxe{font-size:28px;line-height:1}.wxl small{display:block;color:var(--ink2);font-size:12.5px;margin-top:1px}
 .ajh{margin:22px 16px 7px;font-size:13px;color:var(--ink2);text-transform:uppercase;letter-spacing:.03em}.ajh:first-child{margin-top:4px}
 .card.ajg{padding:0;overflow:hidden;margin-bottom:6px}.ajpad{padding:12px 14px}.ajsm{display:block;font-size:13px;color:var(--ink2);margin-bottom:8px}
