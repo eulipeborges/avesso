@@ -17,7 +17,7 @@
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <script src="shim.js"></script>
-<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})</script>
 
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='.4' y2='1'><stop offset='0' stop-color='%234aa3ff'/><stop offset='1' stop-color='%230650c7'/></linearGradient></defs><rect width='100' height='100' rx='23' fill='url(%23g)'/><g fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' transform='translate(12 9) scale(.76)'><path d='M44 20a6 6 0 1 1 8.9 5.2c-1.8 1-2.9 2.2-2.9 4.2V33'/><path d='M50 33 20 84M50 33l30 51M29.5 68h41'/></g></svg>">
 <meta name="claude:search" content="Armário virtual com cara de app nativo do iPhone: barra de abas de vidro, títulos grandes, folhas que sobem e menu de toque longo. Cadastre roupas por foto ou escrevendo o nome com foto gerada por IA, monte looks completos com nota de harmonia, registre o que usou num diário com calendário, custo por uso, peças esquecidas, cesto de roupa, compras inteligentes e mala de viagem. Parecido com Indyx, Whering ou um closet digital.">
@@ -1756,7 +1756,9 @@ document.addEventListener('click',ev=>{
     case'hpadd':helperAdd();break;
     case'analysis':openAnalysis();break;
     case'stdall':standardizeAll();break;
-    case'bkexp':{const blob=new Blob([JSON.stringify({app:'avesso',v:1,at:new Date().toISOString(),items:S.items,looks:S.looks,wears:S.wears,wish:S.wish})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='avesso-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Backup exportado');break}
+    case'bkexp':{const txt=JSON.stringify({app:'avesso',v:1,at:new Date().toISOString(),items:S.items,looks:S.looks,wears:S.wears,wish:S.wish}),fn='avesso-backup-'+new Date().toISOString().slice(0,10)+'.json';
+      if(!window.__own&&typeof claude!=='undefined'){claude.use('downloads').then(dl=>{if(!dl)throw 0;return dl.save({filename:fn,data:txt})}).then(()=>toast('Backup exportado')).catch(()=>toast('Não consegui salvar o backup'));break}
+      const blob=new Blob([txt],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='avesso-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Backup exportado');break}
     case'bkimp':{const inp=document.createElement('input');inp.type='file';inp.accept='application/json,.json';inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;try{const j=JSON.parse(await f.text());let n=0;for(const k of['items','looks','wears','wish'])for(const o of(Array.isArray(j[k])?j[k]:[]))if(o&&typeof o.id==='string'){put(k,o,true);n++}changed();toast(n+' registros importados')}catch(e){toast('Arquivo de backup inválido')}};inp.click();break}
     case'logout':if(window.__avessoLogout)window.__avessoLogout();break;
     case'altwish':if(HP&&HP.ev&&HP.ev.alt){put('wish',{...HP.ev.alt,id:uid(),created:Date.now()});toast('Sugestão salva na lista de desejos');const y=$('.sheet').scrollTop;HP.ev.altSaved=true;hpRender();$('.sheet').scrollTop=y}break;
