@@ -1262,13 +1262,13 @@ async function genPhoto(){
   toast(cloudOn?'Gerando a foto…':'Na fila: será gerada quando o Muse estiver conectada.');
 }
 let wBusy=false,lastReq=0;
-function nextJob(){const now=Date.now();return S.items.find(i=>i.gen&&(i.gen.state==='queued'||(i.gen.state==='working'&&now-(i.gen.at||0)>240000)||(i.gen.state==='error'&&i.gen.retry&&now>i.gen.retry)))}
+function nextJob(){const now=Date.now();return S.items.find(i=>i.gen&&(i.gen.state==='queued'||(i.gen.state==='working'&&now-(i.gen.at||0)>120000)||(i.gen.state==='error'&&i.gen.retry&&now>i.gen.retry)))}
 async function worker(){
   if(!cloudOn||wBusy||mode==='pending')return;const job=nextJob();if(!job){if(genState){genState='';if(curView==='armario')$('#studiow').innerHTML=studioHTML()}return}
   const wait=3000-(Date.now()-lastReq);if(wait>0){setTimeout(worker,wait+200);return}
   wBusy=true;genState='Gerando: '+job.name;if(curView==='armario')$('#studiow').innerHTML=studioHTML();
   try{put('items',{...job,gen:{...job.gen,state:'working',at:Date.now()}});
-    lastReq=Date.now();const r=await cloudPhoto(job.gen.prompt);
+    lastReq=Date.now();const r=await Promise.race([cloudPhoto(job.gen.prompt),new Promise((_,rej)=>setTimeout(()=>rej(new Error('a Muse demorou demais')),90000))]);
     const std=await standardize(r.data);const it=byId(job.id);if(it){const o={...it,photo:std};delete o.gen;put('items',o);toast('Foto pronta: '+it.name)}
   }catch(err){const c=err&&err.code;if(['server_not_connected','not_in_manifest','blocked_by_policy','not_granted','capability_disabled','held_export'].includes(c))cloudOn=false;
     const msg=c==='approval_required'?'libere a Muse':c==='needs_reauth'?'reconecte a Muse':c?'Muse indisponível':String(err&&err.message||err).slice(0,60);
@@ -1391,7 +1391,7 @@ function composePiece(pc,bgHex){const bg=bgHex&&bgHex!=='auto'?bgHex:'#ffffff';c
   ox.drawImage(pc.fc,sx,sy,sw,sh,dx,dy,dw,dh);return out.toDataURL('image/jpeg',.9)}
 async function standardizeAll(){const list=S.items.filter(i=>i.photo&&/^data:image\/jpeg/.test(i.photo)&&!i.gen);closeSheet(true);if(!list.length){toast('Nenhuma foto para padronizar');return}let n=0;
   for(const it of list){toast(`Padronizando fotos… ${++n} de ${list.length}`);const d=await standardize(it.photo);const cur2=byId(it.id);if(cur2&&d!==it.photo)put('items',{...cur2,photo:d},true)}changed();toast('Fotos padronizadas')}
-async function standardize(dataUrl){try{const im=await loadImg(dataUrl);const pc=await cutPiece(im);return pc?composePiece(pc,bgHex(bgPref)):dataUrl}catch(e){return dataUrl}}
+async function standardize(dataUrl){try{const im=await loadImg(dataUrl);const pc=await Promise.race([cutPiece(im),new Promise(r=>setTimeout(()=>r(null),20000))]);return pc?composePiece(pc,bgHex(bgPref)):dataUrl}catch(e){return dataUrl}}
 async function smartCut(img,box,bgHex,onP){try{const pc=await cutPiece(img,onP);if(pc)return{piece:pc,data:composePiece(pc,bgHex)}}catch(e){console.warn('recorte IA indisponível',e)}
   const r=cutout(img,box,bgHex);return r?{piece:null,data:r.data}:null}
 
